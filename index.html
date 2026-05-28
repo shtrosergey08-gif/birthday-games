@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>День Рождения 🎉</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --green: #00522D;
+      --pink-1: #DB3C8A;
+      --pink-2: #F29EBD;
+      --pink-3: #FCE5DF;
+      --white: #FFF8F6;
+      --black: #131313;
+      --r: 2rem;
+    }
+    html { font-size: 62.5%; scroll-behavior: smooth; }
+    body {
+      background: var(--white);
+      color: var(--black);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── CURSOR GLOW ─── */
+    .cursor-glow {
+      position: fixed; width: 40rem; height: 40rem;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(219,60,138,.06) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+      transform: translate(-50%, -50%);
+      transition: left .15s ease, top .15s ease;
+    }
+
+    /* ─── SCOREBOARD ─── */
+    .scoreboard {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(19,19,19,.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: var(--white);
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 1.2rem 2.4rem;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      box-shadow: 0 8px 40px rgba(0,0,0,.4);
+    }
+    .team-block { display: flex; align-items: center; gap: 1rem; flex: 1; }
+    .team-block.right { flex-direction: row-reverse; }
+    .team-name-input {
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: .8rem;
+      color: var(--white);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem; font-weight: 700;
+      padding: .5rem 1rem; width: 11rem;
+      text-align: center; outline: none;
+      letter-spacing: .08em; text-transform: uppercase;
+      transition: border-color .2s;
+    }
+    .team-name-input:focus { border-color: var(--pink-2); }
+    .score-display {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 3rem; font-weight: 900;
+      color: var(--pink-1); min-width: 3.5rem;
+      text-align: center;
+      transition: transform .25s cubic-bezier(.17,.67,.3,1.5), color .2s;
+      display: inline-block;
+    }
+    .score-display.bump { transform: scale(1.5) !important; color: #ff6bb5; }
+    .score-btns { display: flex; flex-direction: column; gap: .3rem; }
+    .score-btn {
+      width: 2.8rem; height: 2.8rem;
+      border: none; border-radius: .7rem;
+      cursor: pointer; font-size: 1.6rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .15s, background .15s;
+      position: relative; overflow: hidden;
+    }
+    .score-btn:active { transform: scale(.82); }
+    .score-btn.plus { background: var(--pink-1); color: var(--white); }
+    .score-btn.plus:hover { background: #f050a0; }
+    .score-btn.minus { background: rgba(255,255,255,.08); color: rgba(255,255,255,.4); }
+    .scoreboard-center { display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+    .vs-label { font-size: 1rem; font-weight: 700; letter-spacing: .2em; color: rgba(255,255,255,.3); text-transform: uppercase; }
+    .score-colon { font-family: 'Unbounded', sans-serif; font-size: 2.4rem; color: rgba(255,255,255,.15); }
+    .winner-badge {
+      font-size: .95rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--pink-1); background: rgba(219,60,138,.15);
+      border: 1px solid rgba(219,60,138,.3); border-radius: 10rem;
+      padding: .3rem 1rem; display: none; white-space: nowrap;
+      animation: badgePop .4s cubic-bezier(.17,.67,.3,1.5);
+    }
+    .winner-badge.show { display: block; }
+    @keyframes badgePop { from { transform: scale(0) rotate(-10deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+
+    /* ─── CONFETTI ─── */
+    .confetti-piece {
+      position: fixed; width: 8px; height: 8px;
+      border-radius: 2px; pointer-events: none; z-index: 999;
+      animation: confettiFall 1s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(120px) rotate(720deg) scale(0); opacity: 0; }
+    }
+
+    /* ─── FLOATING BUBBLES ─── */
+    .bubble {
+      position: absolute; font-size: 3rem;
+      animation: flap 8s ease-in-out infinite;
+      pointer-events: none; user-select: none; z-index: 2;
+      filter: drop-shadow(0 4px 8px rgba(219,60,138,.2));
+    }
+    .bubble:nth-child(2) { animation-delay: -2s; animation-duration: 6s; }
+    .bubble:nth-child(3) { animation-delay: -4s; animation-duration: 10s; }
+    .bubble:nth-child(4) { animation-delay: -1.5s; animation-duration: 7.5s; }
+    .bubble:nth-child(5) { animation-delay: -3s; animation-duration: 9s; }
+    .bubble:nth-child(6) { animation-delay: -5s; animation-duration: 11s; }
+    @keyframes flap {
+      0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
+      50%       { transform: translateY(-16px) rotate(4deg) scale(1.05); }
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh; background: var(--white);
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      text-align: center; padding: 8rem 3rem;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(219,60,138,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block; background: var(--pink-3);
+      border: 1px solid var(--pink-2); color: var(--pink-1);
+      font-size: 1.2rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+      padding: .7rem 1.8rem; border-radius: 10rem; margin-bottom: 3rem;
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .hero-title {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(5.5rem, 13vw, 13rem); font-weight: 900;
+      line-height: .88; letter-spacing: -.05em; color: var(--black); margin-bottom: 2.4rem;
+      opacity: 0; transform: translateY(50px);
+      transition: opacity .9s ease .15s, transform .9s cubic-bezier(.23,1,.32,1) .15s;
+    }
+    .hero-title em { font-style: normal; color: var(--pink-1); display: block; }
+    .hero-sub {
+      font-size: 1.9rem; color: var(--green); font-weight: 600; letter-spacing: -.02em;
+      margin-bottom: 4.5rem; opacity: 0; transform: translateY(24px);
+      transition: opacity .7s ease .35s, transform .7s ease .35s;
+    }
+    .hero-badges {
+      display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center;
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .7s ease .5s, transform .7s ease .5s;
+    }
+    .badge {
+      background: rgba(255,255,255,.8); border: 1.5px solid var(--pink-2);
+      border-radius: 10rem; padding: 1rem 2rem;
+      font-size: 1.4rem; font-weight: 600;
+      display: flex; align-items: center; gap: .6rem;
+      backdrop-filter: blur(10px);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .badge:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(219,60,138,.15); }
+    .is-loaded .hero-tag,
+    .is-loaded .hero-title,
+    .is-loaded .hero-sub,
+    .is-loaded .hero-badges { opacity: 1; transform: translateY(0); }
+    .scroll-hint {
+      position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .8rem;
+      color: var(--pink-2); font-size: 1.1rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+      animation: scrollBounce 2s ease-in-out infinite;
+    }
+    .scroll-hint svg { width: 2rem; height: 2rem; }
+    @keyframes scrollBounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); opacity: .6; }
+      50%       { transform: translateX(-50%) translateY(7px); opacity: 1; }
+    }
+
+    /* ─── SECTIONS ─── */
+    .sec-label { font-size: 1.1rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; opacity: .45; margin-bottom: 1.4rem; }
+    .sec-title { font-family: 'Unbounded', sans-serif; font-size: clamp(3.5rem, 6vw, 6.5rem); font-weight: 900; letter-spacing: -.04em; line-height: .95; margin-bottom: 5rem; }
+    .sec-title em { font-style: normal; color: var(--pink-1); }
+
+    /* ─── RULES ─── */
+    .rules { background: var(--green); color: var(--white); padding: 10rem 4rem; }
+    .rules-inner { max-width: 1100px; margin: 0 auto; }
+    .rules .sec-label { color: var(--pink-2); opacity: 1; }
+    .rules .sec-title em { color: var(--pink-2); }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; }
+    .rule-card {
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+      border-radius: var(--r); padding: 3rem 2.4rem;
+      transition: background .3s, transform .3s cubic-bezier(.23,1,.32,1);
+    }
+    .rule-card:hover { background: rgba(255,255,255,.12); transform: translateY(-4px); }
+    .rule-icon { font-size: 3.4rem; margin-bottom: 1.6rem; display: block; }
+    .rule-num { font-family: 'Unbounded', sans-serif; font-size: 5rem; font-weight: 900; color: var(--pink-2); line-height: 1; letter-spacing: -.04em; }
+    .rule-label { font-size: 1.2rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,248,246,.45); margin: .4rem 0 .8rem; }
+    .rule-desc { font-size: 1.4rem; color: rgba(255,248,246,.75); line-height: 1.55; }
+
+    /* ─── GAMES ─── */
+    .games { padding: 10rem 4rem; background: var(--white); position: relative; }
+    .games-inner { max-width: 1240px; margin: 0 auto; }
+    .games-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 5rem; flex-wrap: wrap; gap: 2rem; }
+    .games-title { font-family: 'Unbounded', sans-serif; font-size: clamp(3.5rem, 6vw, 7rem); font-weight: 900; letter-spacing: -.04em; line-height: .92; }
+    .games-title em { font-style: normal; color: var(--pink-1); }
+    .games-note { font-size: 1.4rem; font-weight: 600; color: var(--green); max-width: 26rem; line-height: 1.55; text-align: right; }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 2.4rem; }
+
+    /* ─── GAME CARD ─── */
+    .game-card {
+      background: var(--white);
+      border: 1.5px solid var(--pink-3);
+      border-radius: var(--r); overflow: hidden;
+      display: flex; flex-direction: column;
+      position: relative;
+      transition: box-shadow .4s cubic-bezier(.23,1,.32,1), border-color .3s;
+      transform-style: preserve-3d;
+      will-change: transform;
+      opacity: 0; transform: translateY(40px) scale(.97);
+    }
+    .game-card.is-inview {
+      opacity: 1; transform: translateY(0) scale(1);
+      transition: opacity .8s cubic-bezier(.23,1,.32,1), transform .8s cubic-bezier(.23,1,.32,1), box-shadow .4s, border-color .3s;
+    }
+    .game-card:hover {
+      box-shadow: 0 30px 70px rgba(219,60,138,.18), 0 0 0 1px rgba(219,60,138,.15);
+      border-color: var(--pink-2);
+    }
+
+    /* Animated gradient top border */
+    .game-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--pink-1), var(--pink-2), var(--green), var(--pink-1));
+      background-size: 300% 100%;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .5s cubic-bezier(.23,1,.32,1);
+      animation: gradientShift 4s linear infinite paused;
+    }
+    .game-card:hover::before {
+      transform: scaleX(1);
+      animation-play-state: running;
+    }
+    @keyframes gradientShift { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+
+    /* Shine sweep on hover */
+    .game-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.12) 50%, transparent 60%);
+      transform: translateX(-100%);
+      transition: transform .6s ease;
+      pointer-events: none;
+    }
+    .game-card:hover::after { transform: translateX(100%); }
+
+    /* THUMBNAIL */
+    .card-thumb {
+      position: relative; width: 100%; height: 20rem; overflow: hidden;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      cursor: pointer;
+    }
+    .card-thumb img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .6s cubic-bezier(.23,1,.32,1), filter .4s;
+      filter: brightness(.85) saturate(1.1);
+    }
+    .game-card:hover .card-thumb img { transform: scale(1.06); filter: brightness(.7) saturate(1.2); }
+    .card-thumb-emoji {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 6rem; gap: 1rem;
+      text-shadow: 0 8px 32px rgba(0,0,0,.5);
+    }
+    .card-thumb-emoji span {
+      font-size: 1.2rem; font-weight: 700;
+      color: rgba(255,255,255,.6); letter-spacing: .12em; text-transform: uppercase;
+      background: rgba(0,0,0,.25); padding: .4rem 1.2rem; border-radius: 10rem;
+    }
+
+    /* PLAY BUTTON — opens YouTube in new tab */
+    .play-btn {
+      position: absolute; bottom: 1.4rem; right: 1.4rem;
+      background: var(--pink-1); color: var(--white);
+      border-radius: 10rem; padding: .8rem 1.8rem;
+      font-size: 1.25rem; font-weight: 700;
+      display: flex; align-items: center; gap: .6rem;
+      text-decoration: none;
+      transform: translateY(6px); opacity: 0;
+      transition: transform .35s cubic-bezier(.23,1,.32,1), opacity .35s, background .2s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(219,60,138,.5);
+      white-space: nowrap;
+    }
+    .game-card:hover .play-btn { transform: translateY(0); opacity: 1; }
+    .play-btn:hover { background: var(--green); box-shadow: 0 6px 24px rgba(0,82,45,.5); }
+    .play-btn svg { width: 1.4rem; height: 1.4rem; flex-shrink: 0; }
+
+    /* CARD BODY */
+    .card-body { padding: 2.4rem 2.6rem; display: flex; flex-direction: column; gap: 1.4rem; flex: 1; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; }
+    .card-num { font-family: 'Unbounded', sans-serif; font-size: 1.1rem; font-weight: 900; letter-spacing: .1em; color: var(--pink-2); }
+    .card-pts { font-size: 1.1rem; font-weight: 700; color: var(--green); background: rgba(0,82,45,.08); border: 1px solid rgba(0,82,45,.15); border-radius: 10rem; padding: .3rem 1rem; }
+    .card-title { font-family: 'Unbounded', sans-serif; font-size: 2rem; font-weight: 900; letter-spacing: -.03em; line-height: 1.1; color: var(--black); }
+    .card-desc { font-size: 1.45rem; color: rgba(19,19,19,.65); line-height: 1.55; }
+    .card-eq { font-size: 1.25rem; color: rgba(19,19,19,.5); padding: 1rem 1.4rem; background: rgba(19,19,19,.03); border-radius: 1rem; border-left: 3px solid var(--pink-2); }
+    .card-eq strong { color: var(--black); }
+
+    /* RULES ACCORDION */
+    .rules-accordion { border-top: 1px solid var(--pink-3); margin-top: .4rem; }
+    .rules-toggle {
+      width: 100%; background: none; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 0; font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem; font-weight: 700; color: var(--pink-1);
+      letter-spacing: .04em; text-transform: uppercase;
+      transition: color .2s;
+    }
+    .rules-toggle:hover { color: var(--green); }
+    .rules-toggle svg { width: 1.8rem; height: 1.8rem; transition: transform .35s cubic-bezier(.23,1,.32,1); flex-shrink: 0; }
+    .rules-toggle.open svg { transform: rotate(45deg); }
+    .rules-body { display: none; padding-bottom: 1.6rem; }
+    .rules-body.open { display: block; animation: slideDown .3s ease; }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    .rule-step { display: flex; gap: 1.2rem; margin-bottom: 1rem; }
+    .rule-step-num {
+      width: 2.2rem; height: 2.2rem; border-radius: 50%;
+      background: var(--pink-1); color: var(--white);
+      font-size: 1.1rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: .1rem;
+    }
+    .rule-step p { font-size: 1.35rem; color: rgba(19,19,19,.72); line-height: 1.5; }
+    .rule-win { margin-top: 1.2rem; padding: 1rem 1.4rem; background: rgba(0,82,45,.06); border-radius: 1rem; border-left: 3px solid var(--green); font-size: 1.3rem; color: var(--green); font-weight: 600; }
+
+    /* SCORE IN CARD */
+    .card-score {
+      display: flex; gap: 1rem; padding-top: 1.2rem;
+      border-top: 1px solid var(--pink-3); align-items: center;
+    }
+    .card-score-label { font-size: 1.15rem; font-weight: 700; color: rgba(19,19,19,.45); text-transform: uppercase; letter-spacing: .08em; flex: 1; }
+    .win-btn {
+      padding: .7rem 1.6rem; border: none; border-radius: .9rem;
+      font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700;
+      cursor: pointer; transition: all .25s cubic-bezier(.23,1,.32,1); letter-spacing: .03em;
+      position: relative; overflow: hidden;
+    }
+    .win-btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(255,255,255,.25);
+      transform: translateX(-100%);
+      transition: transform .3s ease;
+    }
+    .win-btn:hover::after { transform: translateX(100%); }
+    .win-btn.a { background: rgba(219,60,138,.1); color: var(--pink-1); border: 1.5px solid rgba(219,60,138,.25); }
+    .win-btn.b { background: rgba(0,82,45,.09); color: var(--green); border: 1.5px solid rgba(0,82,45,.2); }
+    .win-btn.a:hover { background: var(--pink-1); color: var(--white); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(219,60,138,.4); }
+    .win-btn.b:hover { background: var(--green); color: var(--white); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,82,45,.35); }
+    .win-btn.won { opacity: .3; cursor: default; transform: none !important; box-shadow: none !important; }
+    .win-btn.active-a { background: var(--pink-1); color: var(--white); }
+    .win-btn.active-b { background: var(--green); color: var(--white); }
+
+    /* FEATURED (green) */
+    .game-card.featured { background: var(--green); border-color: var(--green); }
+    .game-card.featured::before { background: linear-gradient(90deg, var(--pink-2), #fff, var(--pink-2)); }
+    .game-card.featured .card-title { color: var(--white); }
+    .game-card.featured .card-desc  { color: rgba(255,248,246,.7); }
+    .game-card.featured .card-num   { color: var(--pink-2); }
+    .game-card.featured .card-eq    { border-left-color: var(--pink-2); background: rgba(255,255,255,.07); color: rgba(255,248,246,.75); }
+    .game-card.featured .card-eq strong { color: var(--white); }
+    .game-card.featured .rules-accordion { border-color: rgba(255,255,255,.15); }
+    .game-card.featured .rules-toggle { color: var(--pink-2); }
+    .game-card.featured .rules-toggle:hover { color: var(--white); }
+    .game-card.featured .rules-body p { color: rgba(255,248,246,.72); }
+    .game-card.featured .rule-win { background: rgba(255,255,255,.08); border-color: var(--pink-2); color: var(--pink-2); }
+    .game-card.featured .card-score { border-color: rgba(255,255,255,.15); }
+    .game-card.featured .card-score-label { color: rgba(255,248,246,.35); }
+    .game-card.featured .card-pts { color: var(--pink-2); background: rgba(242,158,189,.15); border-color: rgba(242,158,189,.3); }
+    .game-card.featured:hover { box-shadow: 0 30px 70px rgba(0,82,45,.4), 0 0 0 1px rgba(242,158,189,.2); }
+
+    /* ─── PRIZE ─── */
+    .prize { background: var(--pink-1); color: var(--white); padding: 10rem 4rem; text-align: center; }
+    .prize-inner { max-width: 700px; margin: 0 auto; }
+    .prize-emoji { font-size: 6rem; margin-bottom: 2rem; display: block; animation: flap 4s ease-in-out infinite; }
+    .prize-title { font-family: 'Unbounded', sans-serif; font-size: clamp(3.5rem, 6vw, 6rem); font-weight: 900; letter-spacing: -.04em; line-height: .95; margin-bottom: 3rem; }
+    .prize-card {
+      background: rgba(0,0,0,.2); border-radius: var(--r); padding: 4rem;
+      cursor: pointer; transition: background .3s, transform .3s cubic-bezier(.23,1,.32,1);
+      border: 1px solid rgba(255,255,255,.1);
+    }
+    .prize-card:hover { background: rgba(0,0,0,.3); transform: translateY(-3px); }
+    .prize-hint { font-size: 1.3rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .65; margin-bottom: 1.4rem; }
+    .prize-text { font-size: 1.9rem; font-weight: 600; line-height: 1.55; opacity: 0; transition: opacity .7s ease; }
+    .prize-text.show { opacity: 1; }
+    .prize-click { font-size: 1.3rem; opacity: .5; margin-top: 1.4rem; transition: opacity .3s; }
+    .prize-text.show + .prize-click { display: none; }
+    .prize-sub { margin-top: 3.5rem; font-size: 1.5rem; opacity: .65; line-height: 1.65; }
+
+    /* ─── SCHEDULE ─── */
+    .schedule { padding: 10rem 4rem; background: var(--pink-3); }
+    .schedule-inner { max-width: 800px; margin: 0 auto; }
+    .timeline { display: flex; flex-direction: column; }
+    .timeline-item {
+      display: flex; gap: 2rem; padding: 2.4rem 0;
+      border-bottom: 1px solid rgba(219,60,138,.12);
+      opacity: 0; transform: translateX(-24px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .timeline-item.is-inview { opacity: 1; transform: translateX(0); }
+    .timeline-time { font-family: 'Unbounded', sans-serif; font-size: 1.4rem; font-weight: 900; color: var(--pink-1); min-width: 6.5rem; padding-top: .3rem; }
+    .timeline-emoji { font-size: 2rem; padding-top: .2rem; }
+    .timeline-title-text { font-size: 1.7rem; font-weight: 700; color: var(--black); margin-bottom: .4rem; letter-spacing: -.02em; }
+    .timeline-desc { font-size: 1.4rem; color: rgba(19,19,19,.55); line-height: 1.5; }
+
+    /* ─── FOOTER ─── */
+    .footer { background: var(--black); color: var(--white); padding: 8rem 4rem; text-align: center; }
+    .footer-emoji { font-size: 5rem; margin-bottom: 2rem; display: block; }
+    .footer-title { font-family: 'Unbounded', sans-serif; font-size: clamp(3rem, 5vw, 5.5rem); font-weight: 900; letter-spacing: -.04em; margin-bottom: 1.6rem; }
+    .footer-title em { font-style: normal; color: var(--pink-1); }
+    .footer-sub { font-size: 1.6rem; color: rgba(255,248,246,.45); }
+
+    /* ─── REVEAL ─── */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s cubic-bezier(.23,1,.32,1), transform .8s cubic-bezier(.23,1,.32,1); }
+    .reveal.is-inview { opacity: 1; transform: translateY(0); }
+
+    /* ─── SCORE TABLE ─── */
+    .scoretable-section { padding: 10rem 4rem; background: var(--black); color: var(--white); }
+    .scoretable-inner { max-width: 860px; margin: 0 auto; }
+    .scoretable-section .sec-label { color: var(--pink-2); opacity: 1; }
+    .scoretable-section .sec-title { color: var(--white); }
+    .scoretable-section .sec-title em { color: var(--pink-1); }
+
+    .scoretable-names { margin-bottom: 4rem; }
+    .stn-label { font-size: 1.2rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.4); margin-bottom: 1.6rem; }
+    .stn-inputs { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; }
+    .stn-field { display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 18rem; }
+    .stn-color { width: 1.2rem; height: 1.2rem; border-radius: 50%; flex-shrink: 0; }
+    .stn-field.a .stn-color { background: var(--pink-1); box-shadow: 0 0 10px rgba(219,60,138,.5); }
+    .stn-field.b .stn-color { background: var(--green); box-shadow: 0 0 10px rgba(0,82,45,.5); }
+    .stn-input {
+      flex: 1; background: rgba(255,255,255,.07); border: 1.5px solid rgba(255,255,255,.12);
+      border-radius: 1rem; color: var(--white); font-family: 'Unbounded', sans-serif;
+      font-size: 1.4rem; font-weight: 900; padding: 1rem 1.6rem; outline: none;
+      letter-spacing: .05em; text-transform: uppercase; transition: border-color .2s;
+    }
+    .stn-input:focus { border-color: var(--pink-2); }
+    .stn-vs { font-family: 'Unbounded', sans-serif; font-size: 1.4rem; font-weight: 900; color: rgba(255,255,255,.2); letter-spacing: .1em; }
+
+    /* TABLE */
+    .st-table { border-radius: var(--r); overflow: hidden; border: 1px solid rgba(255,255,255,.08); }
+    .st-head {
+      display: grid; grid-template-columns: 4rem 1fr 10rem 10rem 6rem;
+      background: rgba(255,255,255,.05); border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .st-cell { padding: 1.2rem 1.6rem; font-size: 1.15rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.4); display: flex; align-items: center; }
+    .st-cell.st-num { justify-content: center; }
+    .st-cell.st-team { justify-content: center; }
+    .st-cell.st-pts { justify-content: center; }
+    .st-head .st-team.a { color: var(--pink-2); }
+    .st-head .st-team.b { color: #6fc96f; }
+
+    /* ROW */
+    .st-row {
+      display: grid; grid-template-columns: 4rem 1fr 10rem 10rem 6rem;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      transition: background .2s;
+    }
+    .st-row:last-child { border-bottom: none; }
+    .st-row:hover { background: rgba(255,255,255,.03); }
+    .st-row .st-cell { font-size: 1.3rem; font-weight: 500; color: rgba(255,255,255,.75); padding: 1.4rem 1.6rem; }
+    .st-row .st-num-val { font-family: 'Unbounded', sans-serif; font-size: 1.1rem; font-weight: 900; color: rgba(255,255,255,.25); }
+    .st-row .st-game-name { font-size: 1.35rem; font-weight: 600; color: var(--white); }
+    .st-row .st-game-emoji { font-size: 1.6rem; margin-right: .8rem; }
+    .st-row .st-pts-val { font-family: 'Unbounded', sans-serif; font-size: 1.1rem; color: var(--pink-2); font-weight: 900; text-align: center; width: 100%; }
+
+    /* WIN SELECTOR */
+    .st-win-cell { display: flex; align-items: center; justify-content: center; }
+    .st-win-btn {
+      width: 3.4rem; height: 3.4rem; border-radius: 50%; border: 2px solid rgba(255,255,255,.12);
+      background: transparent; cursor: pointer; font-size: 1.4rem; font-weight: 900;
+      color: rgba(255,255,255,.3); transition: all .25s cubic-bezier(.23,1,.32,1);
+      font-family: 'Unbounded', sans-serif; display: flex; align-items: center; justify-content: center;
+    }
+    .st-win-btn:hover { transform: scale(1.12); }
+    .st-win-btn.team-a:hover, .st-win-btn.team-a.active { background: var(--pink-1); border-color: var(--pink-1); color: var(--white); box-shadow: 0 4px 16px rgba(219,60,138,.5); }
+    .st-win-btn.team-b:hover, .st-win-btn.team-b.active { background: var(--green); border-color: var(--green); color: var(--white); box-shadow: 0 4px 16px rgba(0,82,45,.5); }
+    .st-win-btn.inactive { opacity: .3; }
+
+    /* TOTAL ROW */
+    .st-total {
+      display: grid; grid-template-columns: 4rem 1fr 10rem 10rem 6rem;
+      background: rgba(255,255,255,.06); border-top: 2px solid rgba(255,255,255,.1);
+    }
+    .st-total .st-cell { font-family: 'Unbounded', sans-serif; font-size: 1.3rem; font-weight: 900; letter-spacing: .05em; color: rgba(255,255,255,.5); }
+    .st-total-score { font-size: 2.4rem !important; transition: transform .25s cubic-bezier(.17,.67,.3,1.5), color .2s; }
+    .st-total-score.a { color: var(--pink-1) !important; }
+    .st-total-score.b { color: #6fc96f !important; }
+    .st-total-score.bump { transform: scale(1.4) !important; }
+
+    /* WINNER */
+    .st-winner {
+      margin-top: 3rem; text-align: center;
+      padding: 3rem; background: rgba(219,60,138,.12);
+      border: 1px solid rgba(219,60,138,.25); border-radius: var(--r);
+      animation: fadeSlideUp .5s cubic-bezier(.23,1,.32,1);
+    }
+    @keyframes fadeSlideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .st-winner-emoji { font-size: 4rem; margin-bottom: 1rem; }
+    .st-winner-text { font-family: 'Unbounded', sans-serif; font-size: 2.4rem; font-weight: 900; color: var(--pink-1); letter-spacing: -.03em; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      html { font-size: 56.25%; }
+      .rules, .games, .schedule, .prize { padding: 7rem 2.4rem; }
+      .games-grid { grid-template-columns: 1fr; }
+      .scoreboard { padding: 1rem 1.4rem; }
+      .team-name-input { width: 8.5rem; font-size: 1.1rem; }
+      .score-display { font-size: 2.6rem; }
+      .footer { padding: 6rem 2.4rem; }
+      .games-note { text-align: left; }
+    }
+    @media (max-width: 480px) {
+      .hero-title { font-size: 4.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- cursor glow -->
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- ─── STICKY SCOREBOARD ─── -->
+<div class="scoreboard" id="scoreboard">
+  <div class="team-block">
+    <div class="score-btns">
+      <button class="score-btn plus" onclick="addScore('a')" title="+1">+</button>
+      <button class="score-btn minus" onclick="addScore('a',-1)" title="-1">−</button>
+    </div>
+    <div class="score-display" id="scoreA">0</div>
+    <input class="team-name-input" id="nameA" value="КОМАНДА А" maxlength="12" oninput="updateNames()">
+  </div>
+  <div class="scoreboard-center">
+    <div class="vs-label">Счёт</div>
+    <div class="score-colon">:</div>
+    <div class="winner-badge" id="winnerBadge">🏆 Ведут!</div>
+  </div>
+  <div class="team-block right">
+    <input class="team-name-input" id="nameB" value="КОМАНДА Б" maxlength="12" oninput="updateNames()">
+    <div class="score-display" id="scoreB">0</div>
+    <div class="score-btns">
+      <button class="score-btn plus" onclick="addScore('b')" title="+1">+</button>
+      <button class="score-btn minus" onclick="addScore('b',-1)" title="-1">−</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <span class="bubble" style="top:8%;left:5%">🎉</span>
+  <span class="bubble" style="top:14%;right:7%">🥂</span>
+  <span class="bubble" style="top:68%;left:4%">🏓</span>
+  <span class="bubble" style="top:72%;right:5%">🌭</span>
+  <span class="bubble" style="top:38%;left:2.5%">🕯️</span>
+  <span class="bubble" style="top:33%;right:3%">🎈</span>
+  <div class="hero-tag">День рождения · На природе · Конкурсы</div>
+  <h1 class="hero-title">ДЕНЬ<br><em>РОЖДЕНИЯ</em></h1>
+  <p class="hero-sub">10 конкурсов · 2 команды · 16:00 — 18:15 🔥</p>
+  <div class="hero-badges">
+    <div class="badge">🏆 2 команды</div>
+    <div class="badge">⏱ 2 часа 15 мин</div>
+    <div class="badge">👥 ~25 лет</div>
+    <div class="badge">🌿 Природа</div>
+    <div class="badge">💸 Минимум затрат</div>
+  </div>
+  <div class="scroll-hint">
+    <span>Скролл</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- ─── RULES ─── -->
+<section class="rules">
+  <div class="rules-inner">
+    <div class="sec-label reveal">Формат вечера</div>
+    <h2 class="sec-title reveal">КАК<br><em>ИГРАЕМ</em></h2>
+    <div class="rules-grid">
+      <div class="rule-card reveal"><span class="rule-icon">⚔️</span><div class="rule-num">2</div><div class="rule-label">Команды</div><div class="rule-desc">Делимся поровну в начале — придумываем смешные названия. Состав до финала не меняется.</div></div>
+      <div class="rule-card reveal"><span class="rule-icon">🏆</span><div class="rule-num">10</div><div class="rule-label">Конкурсов</div><div class="rule-desc">За победу в конкурсе — 1 очко. Финальный суперзабег стоит 2 очка. Максимум 11 очков.</div></div>
+      <div class="rule-card reveal"><span class="rule-icon">⏱️</span><div class="rule-num">135</div><div class="rule-label">Минут</div><div class="rule-desc">Старт в 16:00, финал около 18:15. Каждый конкурс — 5–10 минут включая подготовку.</div></div>
+      <div class="rule-card reveal"><span class="rule-icon">🛒</span><div class="rule-num">~300₽</div><div class="rule-label">Реквизит</div><div class="rule-desc">Стаканчики, верёвка, изолента, мяч, свечки, апельсины. Всё в обычном магазине.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── GAMES ─── -->
+<section class="games">
+  <div class="games-inner">
+    <div class="games-header">
+      <div>
+        <div class="sec-label">Программа</div>
+        <h2 class="games-title">10<br><em>КОНКУРСОВ</em></h2>
+      </div>
+      <p class="games-note">▶ Кнопка на карточке открывает видео на YouTube<br>«Победила» — засчитывает очко в счётчик вверху</p>
+    </div>
+    <div class="games-grid" id="gamesGrid">
+
+      <!-- 01 -->
+      <div class="game-card" data-idx="0">
+        <div class="card-thumb">
+          <img src="https://images.pexels.com/photos/6806096/pexels-photo-6806096.jpeg?auto=compress&cs=tinysrgb&w=700" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-thumb-emoji">🏓<span>видео-пример</span></div>
+          <a class="play-btn" href="https://www.youtube.com/watch?v=ML5wIR8XI2Y" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Как играют
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="card-num">01 / 10</span><span class="card-pts">1 очко</span></div>
+          <div class="card-title">Пинг-понг атака</div>
+          <p class="card-desc">6 стаканчиков треугольником. Попал мячом — стакан убирается. Команда, выбившая все стаканы соперника, побеждает.</p>
+          <div class="card-eq"><strong>Реквизит:</strong> пинг-понг мяч × 2, стаканы × 12, стол</div>
+          <div class="rules-accordion">
+            <button class="rules-toggle" onclick="toggleRules(this)">Полные правила <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+            <div class="rules-body">
+              <div class="rule-step"><div class="rule-step-num">1</div><p>Расставьте по 6 стаканов треугольником на каждом конце стола (1-2-3).</p></div>
+              <div class="rule-step"><div class="rule-step-num">2</div><p>По очереди бросают мяч через стол. Попал в стакан — стакан убирается.</p></div>
+              <div class="rule-step"><div class="rule-step-num">3</div><p>Можно бросать с отскоком от стола — тогда убирают 2 стакана, но соперник может отбить.</p></div>
+              <div class="rule-step"><div class="rule-step-num">4</div><p>Выбившая все стаканы команда побеждает раунд.</p></div>
+              <div class="rule-win">🏆 Выбить все стаканы первым = 1 очко</div>
+            </div>
+          </div>
+          <div class="card-score">
+            <span class="card-score-label">Победила:</span>
+            <button class="win-btn a" id="win-0-a" onclick="cardWin(0,'a')">А</button>
+            <button class="win-btn b" id="win-0-b" onclick="cardWin(0,'b')">Б</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 02 -->
+      <div class="game-card" data-idx="1">
+        <div class="card-thumb">
+          <img src="https://img.youtube.com/vi/uC29nmUYqVw/hqdefault.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-thumb-emoji">🌭<span>видео-пример</span></div>
+          <a class="play-btn" href="https://www.youtube.com/results?search_query=сосиска+на+веревке+конкурс+попасть+в+бутылку" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Как играют
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="card-num">02 / 10</span><span class="card-pts">1 очко</span></div>
+          <div class="card-title">Сосиска-боло</div>
+          <p class="card-desc">Верёвка 60 см на пояс, на конце — сосиска. Раскачать бёдрами и без рук загнать в бутылку. ХИТ вечера — 100% 😂</p>
+          <div class="card-eq"><strong>Реквизит:</strong> сосиска, верёвка 60 см, пустая бутылка</div>
+          <div class="rules-accordion">
+            <button class="rules-toggle" onclick="toggleRules(this)">Полные правила <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+            <div class="rules-body">
+              <div class="rule-step"><div class="rule-step-num">1</div><p>Привяжите сосиску к верёвке (~60 см). Другой конец прикрепите к поясу — сосиска висит на уровне колен.</p></div>
+              <div class="rule-step"><div class="rule-step-num">2</div><p>Положите бутылку на землю горлышком к игроку. Руки — строго за спиной.</p></div>
+              <div class="rule-step"><div class="rule-step-num">3</div><p>Задача: движениями бёдер раскачать сосиску и попасть в горлышко бутылки.</p></div>
+              <div class="rule-step"><div class="rule-step-num">4</div><p>60 секунд на попытку. По одному от каждой команды — у кого больше попаданий.</p></div>
+              <div class="rule-win">🏆 Больше попаданий за 60 сек = 1 очко</div>
+            </div>
+          </div>
+          <div class="card-score">
+            <span class="card-score-label">Победила:</span>
+            <button class="win-btn a" id="win-1-a" onclick="cardWin(1,'a')">А</button>
+            <button class="win-btn b" id="win-1-b" onclick="cardWin(1,'b')">Б</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="game-card" data-idx="2">
+        <div class="card-thumb">
+          <img src="https://img.youtube.com/vi/4qjZH9T8jlE/hqdefault.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-thumb-emoji">🕯️<span>видео-пример</span></div>
+          <a class="play-btn" href="https://www.youtube.com/results?search_query=задуть+свечу+конкурс+расстояние+игра" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Как играют
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="card-num">03 / 10</span><span class="card-pts">1 очко</span></div>
+          <div class="card-title">Огненная дуэль</div>
+          <p class="card-desc">Кто задует горящую свечу с самого большого расстояния? Каждый шаг назад — это испытание лёгких.</p>
+          <div class="card-eq"><strong>Реквизит:</strong> свечи × 2, зажигалка</div>
+          <div class="rules-accordion">
+            <button class="rules-toggle" onclick="toggleRules(this)">Полные правила <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+            <div class="rules-body">
+              <div class="rule-step"><div class="rule-step-num">1</div><p>Ставим свечу на ровную поверхность, зажигаем.</p></div>
+              <div class="rule-step"><div class="rule-step-num">2</div><p>Первый игрок встаёт в 1 метре — дует. Задул → следующий стартует ещё дальше (+30 см).</p></div>
+              <div class="rule-step"><div class="rule-step-num">3</div><p>От каждой команды по 3 игрока. Суммируем расстояния всех.</p></div>
+              <div class="rule-step"><div class="rule-step-num">4</div><p>Не задул → 0 метров в зачёт этого игрока.</p></div>
+              <div class="rule-win">🏆 Большее суммарное расстояние = 1 очко</div>
+            </div>
+          </div>
+          <div class="card-score">
+            <span class="card-score-label">Победила:</span>
+            <button class="win-btn a" id="win-2-a" onclick="cardWin(2,'a')">А</button>
+            <button class="win-btn b" id="win-2-b" onclick="cardWin(2,'b')">Б</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 FEATURED -->
+      <div class="game-card featured" data-idx="3">
+        <div class="card-thumb">
+          <img src="https://img.youtube.com/vi/EiAlKHtn7GQ/maxresdefault.jpg" alt="" onerror="this.src='https://img.youtube.com/vi/EiAlKHtn7GQ/hqdefault.jpg'">
+          <div class="card-thumb-emoji">📐<span>видео-пример</span></div>
+          <a class="play-btn" href="https://www.youtube.com/results?search_query=duct+tape+floor+squares+party+game" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Как играют
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="card-num">04 / 10</span><span class="card-pts">1 очко</span></div>
+          <div class="card-title">Изолента-лабиринт</div>
+          <p class="card-desc">Сетка квадратиков двух цветов на земле. Ведущий кричит команды — прыгай только на свой цвет. Наступил не туда — вылетаешь.</p>
+          <div class="card-eq"><strong>Реквизит:</strong> изолента 2 цвета × 2 рулона, 5 мин разметки</div>
+          <div class="rules-accordion">
+            <button class="rules-toggle" onclick="toggleRules(this)">Полные правила <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+            <div class="rules-body">
+              <div class="rule-step"><div class="rule-step-num">1</div><p>Клейте на земле сетку ~4×5 квадратов 30×30 см, чередуя 2 цвета изоленты.</p></div>
+              <div class="rule-step"><div class="rule-step-num">2</div><p>Каждой команде — свой цвет (А = розовый, Б = зелёный).</p></div>
+              <div class="rule-step"><div class="rule-step-num">3</div><p>Ведущий быстро чередует команды: «Розовые прыгают!», «Все стоят!», «Зелёные прыгают!»</p></div>
+              <div class="rule-step"><div class="rule-step-num">4</div><p>Наступил на чужой цвет, вышел за границу или прыгнул не по команде — выбываешь.</p></div>
+              <div class="rule-step"><div class="rule-step-num">5</div><p>3 раунда по 90 сек. Побеждает команда с наибольшим числом выживших суммарно.</p></div>
+              <div class="rule-win">🏆 Больше выживших суммарно = 1 очко</div>
+            </div>
+          </div>
+          <div class="card-score">
+            <span class="card-score-label">Победила:</span>
+            <button class="win-btn a" id="win-3-a" onclick="cardWin(3,'a')">А</button>
+            <button class="win-btn b" id="win-3-b" onclick="cardWin(3,'b')">Б</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 05 -->
+      <div class="game-card" data-idx="4">
+        <div class="card-thumb">
+          <img src="https://images.pexels.com/photos/7551306/pexels-photo-7551306.jpeg?auto=compress&cs=tinysrgb&w=700" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-thumb-emoji">💧<span>видео-пример</span></div>
+          <a class="play-btn" href="https://www.youtube.com/results?search_query=перелей+воду+стаканы+конкурс+вечеринка" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Как играют
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="card-num">05 / 10</span><span class="card-pts">1 очко</span></div>
+          <div class="card-title">Перелей-ка</div>
+          <p class="card-desc">Цепочка передаёт воду из стакана в стакан — не оборачиваясь. Кто донесёт больше — победил. Гарантированно все мокрые 💧</p>
+          <div class="card-eq"><strong>Реквизит:</strong> пластиковые стаканы × 10, вода</div>
+          <div class="rules-accordion">
+            <button class="rules-toggle" onclick="toggleRules(this)">Полные правила <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+            <div class="rules-body">
+              <div class="rule-step"><div class="rule-step-num">1</div><p>Команда в шеренге. У первого — полный стакан воды, у остальных пустые.</p></div>
+              <div class="rule-step"><div class="rule-step-num">2</div><p>Каждый переливает воду в стакан следующего — только через голову или через плечо, не поворачиваясь.</p></div>
+              <div class="rule-step"><div class="rule-step-num">3</div><p>Нельзя помогать соседу руками. 60 секунд на всё.</p></div>
+              <div class="rule-step"><div class="rule-step-num">4</div><p>Измеряем воду в финальном стакане — у кого больше, та команда выиграла.</p></div>
+              <div class="rule-win">🏆 Больше воды в финальном стакане = 1 очко</div>
+            </div>
+          </div>
+          <div class="card-score">
+            <span class="card-score-label">Победила:</span>
+            <button class="win-btn a" id="win-4-a" onclick="cardWin(4,'a')">А</button>
+            <button class="win-btn b" id="win-4-b" onclick="cardWin(4,'b')">Б</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 06 -->
+      <div class="game-card" data-idx="5">
+        <div class="card-thumb">
+          <img src="https://img.youtube.com/vi/fGb2rfxLnHM/maxresdefault.jpg" alt="" onerror="this.src='https://img.youtube.com/vi/fGb2rfxLnHM/hqdefault.jpg'">
+          <div class="card-thumb-emoji">🍊<span>видео-пример</span></div>
+          <a class="play-btn" href="https://www.youtube.com/watch?v=fGb2rfxLnHM" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Как играют
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="card-num">06 / 10</span><span class="card-pts">1 очко</span></div>
+          <div class="card-title">Апельсин без рук</div>
+          <p class="card-desc">Передать апельсин по всей цепочке — только подбородком. Уронил — заново. Самая близкая и неловкая игра вечера 🍊</p>
+          <div class="card-eq"><strong>Реквизит:</strong> апельсин × 2 (по одному на команду)</div>
+          <div class="rules-accordion">
+            <button class="rules-toggle" onclick="toggleRules(this)">Полные правила <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+            <div class="rules-body">
+              <div class="rule-step"><div class="rule-step-num">1</div><p>Команда в шеренге. Первому кладут апельсин под подбородок.</p></div>
+              <div class="rule-step"><div class="rule-step-num">2</div><p>Передаём соседу — только подбородком к подбородку. Руки строго за спиной.</p></div>
+              <div class="rule-step"><div class="rule-step-num">3</div><p>Уронили — начинаем сначала от первого человека.</p></div>
+              <div class="rule-step"><div class="rule-step-num">4</div><p>Кто быстрее прошёл всю цепочку — победил.</p></div>
+              <div class="rule-win">🏆 Первая команда, прошедшая цепочку = 1 очко</div>
+            </div>
+          </div>
+          <div class="card-score">
+            <span class="card-score-label">Победила:</span>
+            <button class="win-btn a" id="win-5-a" onclick="cardWin(5,'a')">А</button>
+            <button class="win-btn b" id="win-5-b" onclick="cardWin(5,'b')">Б</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 07 -->
+      <div class="game-card" data-idx="6">
+        <div class="card-thumb">
+          <img src="https://images.pexels.com/photos/5274672/pexels-photo-5274672.jpeg?auto=compress&cs=tinysrgb&w=700" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-thumb-emoji">🎈<span>видео-пример</span></div>
+          <a class="play-btn" href="https://www.youtube.com/watch?v=YiYA92cM_iw" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Как играют
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="card-num">07 / 10</span><span class="card-pts">1 очко</span></div>
+          <div class="card-title">Хранитель шара</div>
+          <p class="card-desc">Не дать шарику упасть — трогать только одной частью тела. Сами выбираете: нос, колено, лоб, локоть?</p>
+          <div class="card-eq"><strong>Реквизит:</strong> воздушные шары × 4 (надутые)</div>
+          <div class="rules-accordion">
+            <button class="rules-toggle" onclick="toggleRules(this)">Полные правила <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+            <div class="rules-body">
+              <div class="rule-step"><div class="rule-step-num">1</div><p>От каждой команды выходит 1 игрок — выбирает часть тела (только одна на всё время).</p></div>
+              <div class="rule-step"><div class="rule-step-num">2</div><p>2 минуты — отбивать шар выбранной частью тела. Считаем касания без падения.</p></div>
+              <div class="rule-step"><div class="rule-step-num">3</div><p>Шар упал на землю — обнуляем, считаем заново. Итог: максимальная серия.</p></div>
+              <div class="rule-win">🏆 Длиннейшая серия без падений = 1 очко</div>
+            </div>
+          </div>
+          <div class="card-score">
+            <span class="card-score-label">Победила:</span>
+            <button class="win-btn a" id="win-6-a" onclick="cardWin(6,'a')">А</button>
+            <button class="win-btn b" id="win-6-b" onclick="cardWin(6,'b')">Б</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 08 -->
+      <div class="game-card" data-idx="7">
+        <div class="card-thumb">
+          <img src="https://images.pexels.com/photos/5638830/pexels-photo-5638830.jpeg?auto=compress&cs=tinysrgb&w=700" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-thumb-emoji">🎭<span>видео-пример</span></div>
+          <a class="play-btn" href="https://www.youtube.com/watch?v=igTQ10hiA-M" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Как играют
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="card-num">08 / 10</span><span class="card-pts">1 очко</span></div>
+          <div class="card-title">Крокодил-спринт</div>
+          <p class="card-desc">Один показывает — команда угадывает. 30 секунд, 5 именинных слов. Ни звука, ни букв — только тело.</p>
+          <div class="card-eq"><strong>Реквизит:</strong> список слов (в правилах), больше ничего</div>
+          <div class="rules-accordion">
+            <button class="rules-toggle" onclick="toggleRules(this)">Полные правила <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+            <div class="rules-body">
+              <div class="rule-step"><div class="rule-step-num">1</div><p>Один игрок показывает слово: только жесты и мимика, без звуков и букв.</p></div>
+              <div class="rule-step"><div class="rule-step-num">2</div><p>30 секунд на 5 слов. Команда угадывает хором.</p></div>
+              <div class="rule-step"><div class="rule-step-num">3</div><p><strong>Слова для А:</strong> Именинница, Сосиска, Победа, Природа, Торт<br><strong>Слова для Б:</strong> Пинг-понг, Апельсин, Лето, Чемпион, Поцелуй</p></div>
+              <div class="rule-step"><div class="rule-step-num">4</div><p>Считаем угаданные слова — у кого больше, та команда выиграла.</p></div>
+              <div class="rule-win">🏆 Больше угаданных слов = 1 очко</div>
+            </div>
+          </div>
+          <div class="card-score">
+            <span class="card-score-label">Победила:</span>
+            <button class="win-btn a" id="win-7-a" onclick="cardWin(7,'a')">А</button>
+            <button class="win-btn b" id="win-7-b" onclick="cardWin(7,'b')">Б</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 09 -->
+      <div class="game-card" data-idx="8">
+        <div class="card-thumb">
+          <img src="https://images.pexels.com/photos/7551317/pexels-photo-7551317.jpeg?auto=compress&cs=tinysrgb&w=700" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-thumb-emoji">🎯<span>видео-пример</span></div>
+          <a class="play-btn" href="https://www.youtube.com/results?search_query=кольцеброс+конкурс+вечеринка" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Как играют
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="card-num">09 / 10</span><span class="card-pts">1 очко</span></div>
+          <div class="card-title">Кольцеброс</div>
+          <p class="card-desc">Пять бутылок в ряд, кольца из верёвки. 3 броска на человека. Чья команда накинет больше колец суммарно — победила.</p>
+          <div class="card-eq"><strong>Реквизит:</strong> бутылки × 5, верёвка (нарезать кольца ~25 см)</div>
+          <div class="rules-accordion">
+            <button class="rules-toggle" onclick="toggleRules(this)">Полные правила <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+            <div class="rules-body">
+              <div class="rule-step"><div class="rule-step-num">1</div><p>5 бутылок в ряд, расстояние 30 см между ними. Линия броска — 2–3 метра.</p></div>
+              <div class="rule-step"><div class="rule-step-num">2</div><p>Каждый игрок кидает 3 кольца из верёвки. Попал на бутылку — засчитано.</p></div>
+              <div class="rule-step"><div class="rule-step-num">3</div><p>Суммируем кольца всех игроков команды. Чья сумма больше — победа.</p></div>
+              <div class="rule-win">🏆 Больше колец на бутылках суммарно = 1 очко</div>
+            </div>
+          </div>
+          <div class="card-score">
+            <span class="card-score-label">Победила:</span>
+            <button class="win-btn a" id="win-8-a" onclick="cardWin(8,'a')">А</button>
+            <button class="win-btn b" id="win-8-b" onclick="cardWin(8,'b')">Б</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10 FINAL -->
+      <div class="game-card featured" data-idx="9">
+        <div class="card-thumb">
+          <img src="https://images.pexels.com/photos/7551380/pexels-photo-7551380.jpeg?auto=compress&cs=tinysrgb&w=700" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-thumb-emoji">👑<span>суперфинал</span></div>
+          <a class="play-btn" href="https://www.youtube.com/results?search_query=командные+конкурсы+вечеринка+эстафета" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            Как играют
+          </a>
+        </div>
+        <div class="card-body">
+          <div class="card-top"><span class="card-num">10 / 10</span><span class="card-pts">⭐ 2 очка</span></div>
+          <div class="card-title">Суперфинал</div>
+          <p class="card-desc">Командная эстафета из всего лучшего. 5 этапов, каждый участник несёт команду к победе. Двойные очки — всё решается здесь.</p>
+          <div class="card-eq"><strong>Реквизит:</strong> весь реквизит вечера + последние силы</div>
+          <div class="rules-accordion">
+            <button class="rules-toggle" onclick="toggleRules(this)">Полные правила <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+            <div class="rules-body">
+              <div class="rule-step"><div class="rule-step-num">1</div><p><strong>Бег:</strong> первый добегает до стола и обратно — передаёт эстафету.</p></div>
+              <div class="rule-step"><div class="rule-step-num">2</div><p><strong>Пинг-понг:</strong> второй попадает мячом в стакан (до 3 попыток).</p></div>
+              <div class="rule-step"><div class="rule-step-num">3</div><p><strong>Свеча:</strong> третий задувает свечу с 2 метров (до 3 попыток).</p></div>
+              <div class="rule-step"><div class="rule-step-num">4</div><p><strong>Апельсин:</strong> четвёртый и пятый передают апельсин подбородками туда-обратно.</p></div>
+              <div class="rule-step"><div class="rule-step-num">5</div><p><strong>Финиш:</strong> вся команда пересекает изолента-квадраты. Последний за линией = победа.</p></div>
+              <div class="rule-win">🏆 Финишировала первой = 2 ОЧКА (двойной раунд!)</div>
+            </div>
+          </div>
+          <div class="card-score">
+            <span class="card-score-label">Финалист:</span>
+            <button class="win-btn a" id="win-9-a" onclick="cardWin(9,'a')">А (+2)</button>
+            <button class="win-btn b" id="win-9-b" onclick="cardWin(9,'b')">Б (+2)</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRIZE ─── -->
+<section class="prize">
+  <div class="prize-inner">
+    <span class="prize-emoji">🎁</span>
+    <h2 class="prize-title">ПРИЗ<br>ПОБЕДИТЕЛЯМ</h2>
+    <div class="prize-card" onclick="revealPrize()">
+      <div class="prize-hint">🔒 Нажми, чтобы узнать приз</div>
+      <div class="prize-text" id="prizeText">
+        Победившая команда получает <strong>абсолютную власть</strong> на оставшийся вечер:<br><br>
+        🎤 <strong>Проигравшие исполняют поздравительную песню</strong> — стоя, вслух, слова придумывают на ходу.<br><br>
+        🍰 <strong>Проигравшие режут и раздают торт</strong> всем присутствующим.<br><br>
+        📸 <strong>Победители выбирают позу</strong> для общего памятного фото.
+      </div>
+      <div class="prize-click">👆 Нажми для раскрытия</div>
+    </div>
+    <p class="prize-sub">Главное — это смех, а не победа 🥂</p>
+  </div>
+</section>
+
+<!-- ─── SCHEDULE ─── -->
+<section class="schedule">
+  <div class="schedule-inner">
+    <div class="sec-label reveal">Тайминг вечера</div>
+    <h2 class="sec-title reveal">ПЛАН<br><em>С 16:00</em></h2>
+    <div class="timeline">
+      <div class="timeline-item"><div class="timeline-time">16:00</div><div class="timeline-emoji">🌿</div><div><div class="timeline-title-text">Собираемся, делимся на команды</div><div class="timeline-desc">Придумываем названия, ведущий объясняет правила, раскладываем реквизит</div></div></div>
+      <div class="timeline-item"><div class="timeline-time">16:15</div><div class="timeline-emoji">🏓</div><div><div class="timeline-title-text">Конкурсы 1–2 (Разогрев)</div><div class="timeline-desc">Пинг-понг атака + Сосиска-боло — знакомимся и ломаем лёд</div></div></div>
+      <div class="timeline-item"><div class="timeline-time">16:35</div><div class="timeline-emoji">🕯️</div><div><div class="timeline-title-text">Конкурсы 3–4</div><div class="timeline-desc">Огненная дуэль + Изолента-лабиринт — темп растёт</div></div></div>
+      <div class="timeline-item"><div class="timeline-time">17:00</div><div class="timeline-emoji">💧</div><div><div class="timeline-title-text">Конкурсы 5–7 (Разгар)</div><div class="timeline-desc">Перелей-ка, Апельсин без рук, Хранитель шара — самая весёлая часть</div></div></div>
+      <div class="timeline-item"><div class="timeline-time">17:30</div><div class="timeline-emoji">🎭</div><div><div class="timeline-title-text">Конкурсы 8–9</div><div class="timeline-desc">Крокодил-спринт + Кольцеброс — напряжение перед финалом</div></div></div>
+      <div class="timeline-item"><div class="timeline-time">17:50</div><div class="timeline-emoji">👑</div><div><div class="timeline-title-text">Суперфинал — 2 очка!</div><div class="timeline-desc">Командная эстафета. Объявление победителей. Исполнение приза.</div></div></div>
+      <div class="timeline-item"><div class="timeline-time">18:10</div><div class="timeline-emoji">🎂</div><div><div class="timeline-title-text">Торт, свечи, поздравления</div><div class="timeline-desc">Именинница задувает — проигравшие поют и режут торт</div></div></div>
+      <div class="timeline-item"><div class="timeline-time">18:15+</div><div class="timeline-emoji">🥂</div><div><div class="timeline-title-text">Свободное время</div><div class="timeline-desc">Фото, разговоры, продолжение по желанию</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SCORE TABLE ─── -->
+<section class="scoretable-section">
+  <div class="scoretable-inner">
+    <div class="sec-label reveal">Итоги игры</div>
+    <h2 class="sec-title reveal">ТАБЛИЦА<br><em>СЧЁТА</em></h2>
+
+    <div class="scoretable-names reveal">
+      <div class="stn-label">Введи названия команд:</div>
+      <div class="stn-inputs">
+        <div class="stn-field a">
+          <div class="stn-color"></div>
+          <input class="stn-input" id="stNameA" value="КОМАНДА А" maxlength="14" oninput="syncNames()" placeholder="Команда А">
+        </div>
+        <div class="stn-vs">VS</div>
+        <div class="stn-field b">
+          <div class="stn-color"></div>
+          <input class="stn-input" id="stNameB" value="КОМАНДА Б" maxlength="14" oninput="syncNames()" placeholder="Команда Б">
+        </div>
+      </div>
+    </div>
+
+    <div class="st-table reveal">
+      <div class="st-head">
+        <div class="st-cell st-num">#</div>
+        <div class="st-cell st-game">Конкурс</div>
+        <div class="st-cell st-team a" id="stHeadA">А</div>
+        <div class="st-cell st-team b" id="stHeadB">Б</div>
+        <div class="st-cell st-pts">Очки</div>
+      </div>
+      <div id="stRows"></div>
+      <div class="st-total">
+        <div class="st-cell st-num"></div>
+        <div class="st-cell st-game">ИТОГО</div>
+        <div class="st-cell st-team a st-total-score" id="stTotalA">0</div>
+        <div class="st-cell st-team b st-total-score" id="stTotalB">0</div>
+        <div class="st-cell st-pts"></div>
+      </div>
+    </div>
+
+    <div class="st-winner" id="stWinnerBlock" style="display:none">
+      <div class="st-winner-emoji">🏆</div>
+      <div class="st-winner-text" id="stWinnerText">Победа!</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer class="footer">
+  <span class="footer-emoji">🎂</span>
+  <h2 class="footer-title">С ДНЁМ<br><em>РОЖДЕНИЯ!</em></h2>
+  <p class="footer-sub">Пусть этот день будет лучшим 🥂</p>
+</footer>
+
+<script>
+  // ══ UNIFIED STATE ══
+  const scores   = { a: 0, b: 0 }
+  const allWins  = new Array(10).fill(null) // single source of truth
+
+  const GAME_PTS = [1,1,1,1,1,1,1,1,1,2]
+
+  // ── LOAD ──
+  window.addEventListener('load', () => {
+    setTimeout(() => document.body.classList.add('is-loaded'), 80)
+  })
+
+  // ── CURSOR GLOW ──
+  const glow = document.getElementById('cursorGlow')
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px'
+    glow.style.top  = e.clientY + 'px'
+  })
+
+  // ── SCROLL REVEAL ──
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return
+      const delay = parseInt(entry.target.dataset.delay || 0)
+      setTimeout(() => entry.target.classList.add('is-inview'), delay)
+      io.unobserve(entry.target)
+    })
+  }, { threshold: 0.1 })
+
+  document.querySelectorAll('.game-card').forEach((el, i) => {
+    el.dataset.delay = (i % 3) * 100
+    io.observe(el)
+  })
+  document.querySelectorAll('.reveal, .timeline-item').forEach(el => io.observe(el))
+
+  // ── 3D CARD TILT ──
+  document.querySelectorAll('.game-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect()
+      const x = (e.clientX - rect.left) / rect.width  - 0.5
+      const y = (e.clientY - rect.top)  / rect.height - 0.5
+      card.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px) scale(1.01)`
+    })
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = ''
+      card.style.transition = 'transform .5s cubic-bezier(.23,1,.32,1), box-shadow .4s, border-color .3s'
+    })
+    card.addEventListener('mouseenter', () => {
+      card.style.transition = 'transform .1s ease, box-shadow .4s, border-color .3s'
+    })
+  })
+
+  // ── IMAGE FALLBACK ──
+  document.querySelectorAll('.card-thumb img').forEach(img => {
+    const updateVis = () => {
+      const emojiEl = img.nextElementSibling
+      const failed  = !img.naturalWidth || img.src.includes('mqdefault')
+      img.style.display     = failed ? 'none'  : 'block'
+      emojiEl.style.display = failed ? 'flex'  : 'none'
+    }
+    img.addEventListener('load',  updateVis)
+    img.addEventListener('error', updateVis)
+  })
+
+  // ── ACCORDION ──
+  function toggleRules(btn) {
+    btn.classList.toggle('open')
+    btn.nextElementSibling.classList.toggle('open')
+  }
+
+  // ── CONFETTI ──
+  function spawnConfetti(x, y) {
+    const colors = ['#DB3C8A','#F29EBD','#00522D','#FCE5DF','#fff','#ffd700']
+    for (let i = 0; i < 22; i++) {
+      const p = document.createElement('div')
+      p.className = 'confetti-piece'
+      p.style.cssText = `left:${x+(Math.random()-.5)*80}px;top:${y}px;background:${colors[i%colors.length]};transform:rotate(${Math.random()*360}deg);animation-delay:${Math.random()*.2}s;animation-duration:${.7+Math.random()*.6}s;`
+      document.body.appendChild(p)
+      setTimeout(() => p.remove(), 1400)
+    }
+  }
+
+  // ── NAMES (single source) ──
+  function getNa() { return document.getElementById('nameA').value || 'А' }
+  function getNb() { return document.getElementById('nameB').value || 'Б' }
+
+  function updateNames() {
+    // scoreboard → table
+    document.getElementById('stNameA').value = document.getElementById('nameA').value
+    document.getElementById('stNameB').value = document.getElementById('nameB').value
+    refreshAllNames()
+  }
+
+  function syncNames() {
+    // table → scoreboard
+    document.getElementById('nameA').value = document.getElementById('stNameA').value
+    document.getElementById('nameB').value = document.getElementById('stNameB').value
+    refreshAllNames()
+  }
+
+  function refreshAllNames() {
+    const nA = getNa(), nB = getNb()
+    // scoreboard badge
+    updateWinnerBadge()
+    // table header
+    const ha = document.getElementById('stHeadA')
+    const hb = document.getElementById('stHeadB')
+    if (ha) ha.textContent = nA
+    if (hb) hb.textContent = nB
+    // table buttons (preserve ×2 label for last game)
+    allWins.forEach((_, i) => {
+      const ba = document.getElementById('stbA'+i)
+      const bb = document.getElementById('stbB'+i)
+      if (ba) ba.textContent = (i===9 ? nA.slice(0,4)+' ×2' : nA.slice(0,5))
+      if (bb) bb.textContent = (i===9 ? nB.slice(0,4)+' ×2' : nB.slice(0,5))
+    })
+    // card win-btn labels (preserve +2)
+    allWins.forEach((_, i) => {
+      const ca = document.getElementById('win-'+i+'-a')
+      const cb = document.getElementById('win-'+i+'-b')
+      if (ca) ca.textContent = (i===9 ? nA.slice(0,3)+' (+2)' : nA.slice(0,3))
+      if (cb) cb.textContent = (i===9 ? nB.slice(0,3)+' (+2)' : nB.slice(0,3))
+    })
+  }
+
+  // ── SCORE DISPLAY ──
+  function animateScore(team) {
+    const el = document.getElementById('score'+team.toUpperCase())
+    el.textContent = scores[team]
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump')
+    setTimeout(() => el.classList.remove('bump'), 350)
+  }
+
+  function addScore(team, delta=1) {
+    scores[team] = Math.max(0, scores[team]+delta)
+    animateScore(team)
+    updateWinnerBadge()
+  }
+
+  function updateWinnerBadge() {
+    const badge = document.getElementById('winnerBadge')
+    const nA = getNa(), nB = getNb()
+    const played = allWins.filter(v=>v!==null).length
+    if (played===0 && scores.a===0 && scores.b===0) { badge.classList.remove('show'); return }
+    if      (scores.a > scores.b) badge.textContent = '🏆 '+nA+' ведёт!'
+    else if (scores.b > scores.a) badge.textContent = '🏆 '+nB+' ведёт!'
+    else                           badge.textContent = '🤝 Ничья!'
+    badge.classList.remove('show'); void badge.offsetWidth; badge.classList.add('show')
+  }
+
+  // ── UNIFIED SET WINNER (single function for both card + table) ──
+  function setWinner(idx, team) {
+    const prev = allWins[idx]
+    const pts  = GAME_PTS[idx]
+
+    // toggle off if same team clicked again
+    const newTeam = (prev === team) ? null : team
+
+    // adjust global scores
+    if (prev !== null) scores[prev] = Math.max(0, scores[prev] - pts)
+    if (newTeam !== null) scores[newTeam] += pts
+    allWins[idx] = newTeam
+
+    // ── update CARD buttons ──
+    const ca = document.getElementById('win-'+idx+'-a')
+    const cb = document.getElementById('win-'+idx+'-b')
+    if (ca && cb) {
+      ca.classList.remove('active-a','active-b','won')
+      cb.classList.remove('active-a','active-b','won')
+      if (newTeam==='a') { ca.classList.add('active-a'); cb.classList.add('won') }
+      else if (newTeam==='b') { cb.classList.add('active-b'); ca.classList.add('won') }
+    }
+
+    // ── update TABLE buttons ──
+    const ta = document.getElementById('stbA'+idx)
+    const tb = document.getElementById('stbB'+idx)
+    if (ta && tb) {
+      ta.classList.remove('active','inactive')
+      tb.classList.remove('active','inactive')
+      if (newTeam==='a') { ta.classList.add('active'); tb.classList.add('inactive') }
+      else if (newTeam==='b') { tb.classList.add('active'); ta.classList.add('inactive') }
+    }
+
+    // confetti
+    const activeBtn = newTeam==='a' ? (ca||ta) : (cb||tb)
+    if (activeBtn && newTeam) {
+      const r = activeBtn.getBoundingClientRect()
+      spawnConfetti(r.left+r.width/2, r.top)
+    }
+
+    // update both displays
+    animateScore('a'); animateScore('b')
+    updateWinnerBadge()
+    updateStTotals()
+
+    // all done → big celebration
+    if (allWins.every(v=>v!==null)) {
+      setTimeout(() => {
+        const nA=getNa(), nB=getNb()
+        const badge=document.getElementById('winnerBadge')
+        if      (scores.a>scores.b) badge.textContent='🏆 '+nA+' — ПОБЕДА!'
+        else if (scores.b>scores.a) badge.textContent='🏆 '+nB+' — ПОБЕДА!'
+        else                         badge.textContent='🤝 Ничья — оба молодцы!'
+        badge.classList.remove('show'); void badge.offsetWidth; badge.classList.add('show')
+        for (let i=0;i<6;i++) setTimeout(()=>spawnConfetti(window.innerWidth*Math.random(),80),i*180)
+      }, 500)
+    }
+  }
+
+  // public wrappers called from HTML onclick
+  function cardWin(idx, team) { setWinner(idx, team) }
+  function stWin(idx, team)   { setWinner(idx, team) }
+
+  // ── TABLE TOTALS ──
+  function updateStTotals() {
+    let tA=0, tB=0
+    allWins.forEach((w,i)=>{ if(w==='a') tA+=GAME_PTS[i]; else if(w==='b') tB+=GAME_PTS[i] })
+    const elA=document.getElementById('stTotalA'), elB=document.getElementById('stTotalB')
+    if (!elA||!elB) return
+    elA.textContent=tA; elB.textContent=tB
+    elA.className='st-cell st-team st-total-score a'
+    elB.className='st-cell st-team st-total-score b'
+    void elA.offsetWidth; elA.classList.add('bump')
+    void elB.offsetWidth; elB.classList.add('bump')
+    setTimeout(()=>{ elA.classList.remove('bump'); elB.classList.remove('bump') },350)
+
+    const played=allWins.filter(v=>v!==null).length
+    const wb=document.getElementById('stWinnerBlock'), wt=document.getElementById('stWinnerText')
+    if (!wb||!wt) return
+    if (played===0) { wb.style.display='none'; return }
+    const nA=getNa(), nB=getNb()
+    wb.style.display='block'
+    if (played===10) {
+      wt.textContent = tA>tB ? nA+' — ПОБЕДИТЕЛИ! 🎉' : tB>tA ? nB+' — ПОБЕДИТЕЛИ! 🎉' : 'Ничья — оба молодцы! 🤝'
+    } else {
+      wt.textContent = tA>tB ? nA+' ведёт: '+tA+' — '+tB : tB>tA ? nB+' ведёт: '+tB+' — '+tA : 'Ничья: '+tA+' — '+tB
+    }
+  }
+
+  // ── BUILD TABLE ──
+  const ST_GAMES = [
+    {emoji:'🏓',name:'Пинг-понг атака'}, {emoji:'🌭',name:'Сосиска-боло'},
+    {emoji:'🕯️',name:'Огненная дуэль'}, {emoji:'📐',name:'Изолента-лабиринт'},
+    {emoji:'💧',name:'Перелей-ка'},      {emoji:'🍊',name:'Апельсин без рук'},
+    {emoji:'🎈',name:'Хранитель шара'}, {emoji:'🎭',name:'Крокодил-спринт'},
+    {emoji:'🎯',name:'Кольцеброс'},      {emoji:'👑',name:'Суперфинал'},
+  ]
+
+  function buildScoreTable() {
+    const container=document.getElementById('stRows')
+    if (!container) return
+    container.innerHTML=''
+    ST_GAMES.forEach((g,i)=>{
+      const row=document.createElement('div')
+      row.className='st-row'
+      const pts=GAME_PTS[i]
+      row.innerHTML=`
+        <div class="st-cell st-num"><span class="st-num-val">${String(i+1).padStart(2,'0')}</span></div>
+        <div class="st-cell"><span class="st-game-emoji">${g.emoji}</span><span class="st-game-name">${g.name}</span></div>
+        <div class="st-cell st-win-cell"><button class="st-win-btn team-a" id="stbA${i}" onclick="stWin(${i},'a')">А</button></div>
+        <div class="st-cell st-win-cell"><button class="st-win-btn team-b" id="stbB${i}" onclick="stWin(${i},'b')">Б</button></div>
+        <div class="st-cell st-pts"><span class="st-pts-val">${pts===2?'×2':'1'}</span></div>`
+      container.appendChild(row)
+    })
+    refreshAllNames()
+    updateStTotals()
+  }
+
+  buildScoreTable()
+
+  // ── PRIZE REVEAL ──
+  function revealPrize() {
+    document.getElementById('prizeText').classList.add('show')
+  }
+
+  // ── RIPPLE ON BUTTONS ──
+  document.querySelectorAll('.win-btn, .score-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      const r = document.createElement('span')
+      const rect = this.getBoundingClientRect()
+      const size = Math.max(rect.width, rect.height)
+      r.style.cssText = `
+        position:absolute;width:${size}px;height:${size}px;
+        border-radius:50%;background:rgba(255,255,255,.35);
+        left:${e.clientX - rect.left - size/2}px;
+        top:${e.clientY - rect.top  - size/2}px;
+        transform:scale(0);animation:ripple .5s ease forwards;
+        pointer-events:none;
+      `
+      this.style.position = 'relative'
+      this.style.overflow  = 'hidden'
+      this.appendChild(r)
+      setTimeout(() => r.remove(), 600)
+    })
+  })
+
+  // ripple keyframe via JS
+  if (!document.getElementById('rippleStyle')) {
+    const s = document.createElement('style')
+    s.id = 'rippleStyle'
+    s.textContent = '@keyframes ripple{to{transform:scale(2.5);opacity:0}}'
+    document.head.appendChild(s)
+  }
+</script>
+</body>
+</html>
